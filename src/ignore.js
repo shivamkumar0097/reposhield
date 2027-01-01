@@ -90,6 +90,19 @@ export function createMatcher(ruleSets = []) {
   }
 }
 
+const GENERATED_ASSET_DIRS = [
+  /^android\/app\/src\/main\/assets\/public(?:\/|$)/,
+  /^ios\/App\/App\/public(?:\/|$)/,
+]
+
+export const isGeneratedAssetDir = (relativePath) => GENERATED_ASSET_DIRS.some((pattern) => pattern.test(relativePath))
+
+export const looksMinified = (content) => {
+  if (content.length < 20000) return false
+  const lines = content.split(/\r?\n/)
+  return content.length / Math.max(lines.length, 1) > 250
+}
+
 export const isSkippedFile = (relativePath) => {
   const name = relativePath.split('/').pop()
   if (/^(?:package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|composer\.lock|Cargo\.lock|poetry\.lock|Pipfile\.lock|Gemfile\.lock)$/.test(name)) return true

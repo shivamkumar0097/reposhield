@@ -5,7 +5,7 @@ import { looksLikePlaceholder, maskSecret, maskLine, atOrAbove } from './utils.j
 import { secretRules } from './rules/secrets.js'
 import { codeRules } from './rules/patterns.js'
 import { fileRules } from './rules/files.js'
-import { createMatcher, isHardIgnoredDir, isSkippedFile, parseIgnore } from './ignore.js'
+import { createMatcher, isGeneratedAssetDir, isHardIgnoredDir, isSkippedFile, looksMinified, parseIgnore } from './ignore.js'
 
 export const allRules = [...secretRules, ...codeRules, ...fileRules]
 
@@ -157,6 +157,7 @@ export async function scanDirectory(target, options = {}) {
       const relativePath = toPosix(relative(root, absolute))
       if (entry.isDirectory()) {
         if (isHardIgnoredDir(entry.name)) continue
+        if (isGeneratedAssetDir(relativePath)) continue
         if (matcher.isIgnored(relativePath) && !matcher.hasNegations) continue
         if (stagedFilter) {
           const hasStagedChild = [...stagedFilter].some((file) => file.startsWith(`${relativePath}/`))
@@ -206,8 +207,12 @@ export async function scanDirectory(target, options = {}) {
       filesSkipped += 1
       continue
     }
-    filesScanned += 1
     const content = buffer.toString('utf8')
+    if (looksMinified(content)) {
+      filesSkipped += 1
+      continue
+    }
+    filesScanned += 1
     const lines = content.split(/\r?\n/)
     const name = file.relativePath.split('/').pop()
 

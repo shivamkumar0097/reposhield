@@ -120,3 +120,20 @@ test('every rule has valid metadata and unique ids', () => {
     else assert.ok(rule.pattern instanceof RegExp)
   }
 })
+
+test('scanner skips Capacitor generated assets and minified bundles', async () => {
+  const root = await makeFixture()
+  try {
+    await mkdir(join(root, 'android', 'app', 'src', 'main', 'assets', 'public', 'assets'), { recursive: true })
+    await writeFile(join(root, 'android', 'app', 'src', 'main', 'assets', 'public', 'assets', 'vendor.js'), `const t = "${GITHUB_TOKEN}"\n`)
+    await writeFile(join(root, 'src', 'bundle.js'), `${'x'.repeat(21000)}\nconst t = "${GITHUB_TOKEN}"\n`)
+    const report = await scanDirectory(root)
+    const files = new Set(report.findings.map((finding) => finding.file))
+    assert.equal(files.has('android/app/src/main/assets/public/assets/vendor.js'), false)
+    assert.equal(files.has('src/bundle.js'), false)
+    assert.ok(!files.has('src/bundle.js'))
+    assert.ok(report.filesSkipped >= 2)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

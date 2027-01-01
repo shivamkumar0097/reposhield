@@ -45,3 +45,14 @@ test('hard ignored directories and skipped files', () => {
   assert.equal(isSkippedFile('web/app.js'), false)
   assert.equal(isSkippedFile('yarn.lock'), true)
 })
+
+test('generated asset dirs and minified bundles are detected', async () => {
+  const { isGeneratedAssetDir, looksMinified } = await import('../src/ignore.js')
+  assert.equal(isGeneratedAssetDir('android/app/src/main/assets/public'), true)
+  assert.equal(isGeneratedAssetDir('android/app/src/main/assets/public/assets/app.js'), true)
+  assert.equal(isGeneratedAssetDir('ios/App/App/public/index.html'), true)
+  assert.equal(isGeneratedAssetDir('android/app/src/main/java'), false)
+  assert.equal(looksMinified('const a = 1\n'.repeat(200) + 'x'.repeat(1000)), false)
+  assert.equal(looksMinified('x'.repeat(21000)), true)
+  assert.equal(looksMinified('short'), false)
+})
