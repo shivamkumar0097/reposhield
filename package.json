@@ -1,0 +1,39 @@
+{
+  "name": "reposhield",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI that scans repositories for leaked secrets, risky code patterns and sensitive files before they reach GitHub.",
+  "type": "module",
+  "bin": {
+    "reposhield": "bin/reposhield.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "scan": "node bin/reposhield.js .",
+    "scan:sarif": "node bin/reposhield.js . --format sarif --output reposhield.sarif"
+  },
+  "keywords": [
+    "security",
+    "secrets",
+    "secret-scanning",
+    "cli",
+    "github-action",
+    "sarif",
+    "devsecops",
+    "static-analysis"
+  ],
+  "author": "Shivam Kumar",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

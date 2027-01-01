@@ -1,0 +1,8 @@
+# Rule definitions contain dangerous patterns as data, not code.
+src/rules/patterns.js
+
+# Test files contain synthetic fixtures and assertions.
+test/**
+
+# README embeds sample scanner output, including masked findings.
+README.md

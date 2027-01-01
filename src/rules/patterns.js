@@ -1,0 +1,83 @@
+const C = (definition) => ({ category: 'code', skipComments: true, ...definition })
+
+export const codeRules = [
+  C({
+    id: 'eval-call',
+    title: 'Dynamic code evaluation with eval()',
+    severity: 'medium',
+    description: 'eval() executes arbitrary strings. Untrusted input reaching eval() leads to code injection.',
+    pattern: /\beval\s*\(/g,
+  }),
+  C({
+    id: 'new-function',
+    title: 'Dynamic function construction',
+    severity: 'medium',
+    description: 'new Function() behaves like eval() and bypasses static analysis and CSP.',
+    pattern: /\bnew\s+Function\s*\(/g,
+  }),
+  C({
+    id: 'document-write',
+    title: 'document.write() usage',
+    severity: 'medium',
+    description: 'document.write() can inject markup and is blocked or ignored in modern browsers.',
+    pattern: /\bdocument\.write\s*\(/g,
+  }),
+  C({
+    id: 'dangerously-set-html',
+    title: 'Unsanitised HTML injection (dangerouslySetInnerHTML)',
+    severity: 'medium',
+    description: 'dangerouslySetInnerHTML renders raw HTML and enables XSS unless input is sanitised.',
+    pattern: /dangerouslySetInnerHTML/g,
+  }),
+  C({
+    id: 'inner-html-assignment',
+    title: 'Direct innerHTML assignment',
+    severity: 'medium',
+    description: 'Assigning user-controlled strings to innerHTML can lead to cross-site scripting.',
+    pattern: /\.(?:inner|outer)HTML\s*=/g,
+  }),
+  C({
+    id: 'disabled-tls-verification',
+    title: 'TLS certificate verification disabled',
+    severity: 'high',
+    description: 'rejectUnauthorized: false disables certificate validation, allowing man-in-the-middle attacks.',
+    pattern: /rejectUnauthorized\s*:\s*false/g,
+  }),
+  C({
+    id: 'node-tls-disabled',
+    title: 'NODE_TLS_REJECT_UNAUTHORIZED disabled',
+    severity: 'high',
+    description: 'Setting NODE_TLS_REJECT_UNAUTHORIZED=0 disables TLS verification for the whole process.',
+    pattern: /NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0['"]?/g,
+  }),
+  C({
+    id: 'sql-injection-concat',
+    title: 'Possible SQL injection via string concatenation',
+    severity: 'high',
+    description: 'Building SQL from concatenated request data allows attackers to alter queries.',
+    pattern: /(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM)[^\n]*['"`]\s*\+\s*(?:req\.|request\.|params|query|ctx\.|event\.)/gi,
+  }),
+  C({
+    id: 'insecure-random-token',
+    title: 'Math.random() used for a security value',
+    severity: 'medium',
+    description: 'Math.random() is not cryptographically secure. Use crypto.randomUUID() or crypto.getRandomValues().',
+    pattern: /Math\.random\(\)[^\n]{0,48}(?:token|password|secret|nonce|otp|session)/gi,
+  }),
+  C({
+    id: 'insecure-random-token-before',
+    title: 'Math.random() used for a security value',
+    severity: 'medium',
+    description: 'Math.random() is not cryptographically secure. Use crypto.randomUUID() or crypto.getRandomValues().',
+    pattern: /(?:token|password|secret|nonce|otp|session)[^\n]{0,32}Math\.random\(\)/gi,
+  }),
+  C({
+    id: 'plain-http-url',
+    title: 'Plain HTTP URL in code',
+    severity: 'low',
+    description: 'Unencrypted HTTP endpoints expose traffic to interception. Prefer HTTPS.',
+    pattern: /http:\/\/(?!localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|www\.w3\.org|schemas\.|localhost\.)/i,
+    skipComments: true,
+    appliesTo: /\.(?:[cm]?[jt]sx?|vue|svelte|py|php|rb|go|java|kt|cs|ya?ml)$/i,
+  }),
+]

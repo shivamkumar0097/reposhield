@@ -1,0 +1,64 @@
+name: 'RepoShield'
+description: 'Scan a repository for leaked secrets, risky code patterns and sensitive files.'
+author: 'shivamkumar0097'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  path:
+    description: 'Directory to scan, relative to the repository root.'
+    required: false
+    default: '.'
+  format:
+    description: 'Report format: pretty, json or sarif.'
+    required: false
+    default: 'sarif'
+  output:
+    description: 'File to write the report to. Leave empty to print to the log.'
+    required: false
+    default: 'reposhield.sarif'
+  fail-on:
+    description: 'Exit with code 1 when findings at or above this severity exist: low, medium, high, critical or never.'
+    required: false
+    default: 'high'
+  severity:
+    description: 'Minimum severity to include in the report.'
+    required: false
+    default: 'low'
+  exclude:
+    description: 'Comma-separated glob patterns to ignore.'
+    required: false
+    default: ''
+  args:
+    description: 'Extra arguments passed to the RepoShield CLI.'
+    required: false
+    default: ''
+
+outputs:
+  exit-code:
+    description: 'The RepoShield exit code (0 clean/passing, 1 findings at or above fail-on, 2 error).'
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: scan
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.path }}" "--format" "${{ inputs.format }}" "--fail-on" "${{ inputs.fail-on }}" "--severity" "${{ inputs.severity }}")
+        if [ -n "${{ inputs.exclude }}" ]; then
+          ARGS+=("--exclude" "${{ inputs.exclude }}")
+        fi
+        if [ -n "${{ inputs.output }}" ]; then
+          ARGS+=("--output" "${{ inputs.output }}")
+        fi
+        set +e
+        if [ -n "${{ inputs.args }}" ]; then
+          node "${{ github.action_path }}/bin/reposhield.js" "${ARGS[@]}" ${{ inputs.args }}
+        else
+          node "${{ github.action_path }}/bin/reposhield.js" "${ARGS[@]}"
+        fi
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
