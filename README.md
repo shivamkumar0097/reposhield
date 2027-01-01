@@ -1,6 +1,7 @@
 # RepoShield
 
 [![CI](https://github.com/shivamkumar0097/reposhield/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamkumar0097/reposhield/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@shivamkumar0097/reposhield.svg)](https://www.npmjs.com/package/@shivamkumar0097/reposhield)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-5FA04E.svg)](https://nodejs.org)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
@@ -54,15 +55,20 @@ Secrets are **masked in every output format** — terminal, JSON and SARIF — s
 ## Quick start
 
 ```bash
+# run instantly with npx — nothing to install
+npx @shivamkumar0097/reposhield .
+
+# or install the `reposhield` command globally
+npm install -g @shivamkumar0097/reposhield
+reposhield .
+```
+
+Or run straight from source:
+
+```bash
 git clone https://github.com/shivamkumar0097/reposhield.git
 cd reposhield
-
-# run directly — nothing to install
 node bin/reposhield.js .
-
-# or make the `reposhield` command available globally
-npm link
-reposhield .
 ```
 
 ## Usage
@@ -267,7 +273,7 @@ Tests cover the entropy and masking helpers, glob matching (including generated 
 - [ ] Baseline file so existing findings can be accepted and only new ones fail CI
 - [ ] Custom rules via config
 - [ ] VS Code extension and problem matcher output
-- [ ] Publish to npm for `npx reposhield`
+- [x] Publish to npm (`npx @shivamkumar0097/reposhield`)
 
 ## License
 

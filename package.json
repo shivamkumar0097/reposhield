@@ -1,5 +1,5 @@
 {
-  "name": "reposhield",
+  "name": "@shivamkumar0097/reposhield",
   "version": "1.0.0",
   "description": "Zero-dependency CLI that scans repositories for leaked secrets, risky code patterns and sensitive files before they reach GitHub.",
   "type": "module",
