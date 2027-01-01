@@ -1,6 +1,6 @@
 {
   "name": "reposhield",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Zero-dependency CLI that scans repositories for leaked secrets, risky code patterns and sensitive files before they reach GitHub.",
   "type": "module",
   "bin": {

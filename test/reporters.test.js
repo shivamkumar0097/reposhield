@@ -41,7 +41,7 @@ const report = {
 
 test('pretty reporter renders grouped findings, summary and gate state', () => {
   const text = renderPretty(report, { color: false })
-  assert.match(text, /RepoShield v0\.1\.0/)
+  assert.match(text, /RepoShield v1\.0\.0/)
   assert.match(text, /src\/config\.js/)
   assert.match(text, /CRITICAL\s+3:15/)
   assert.match(text, /aws-access-key-id/)
@@ -61,7 +61,7 @@ test('pretty reporter handles clean runs and color output', () => {
 test('json reporter emits machine-readable summary and findings', () => {
   const parsed = JSON.parse(renderJson(report))
   assert.equal(parsed.tool, 'reposhield')
-  assert.equal(parsed.version, '0.1.0')
+  assert.equal(parsed.version, '1.0.0')
   assert.equal(parsed.directory, '.')
   assert.equal(parsed.summary.total, 2)
   assert.equal(parsed.gate.failed, true)

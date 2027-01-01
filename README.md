@@ -17,7 +17,7 @@ It runs anywhere Node.js 18+ runs: your laptop, a pre-commit hook, CI, or GitHub
 ```text
 $ reposhield .
 
-RepoShield v0.1.0 — scanned 3 files in 19ms
+RepoShield v1.0.0 — scanned 3 files in 19ms
 
 .env
   HIGH     1:1      Real environment file committed (sensitive-env-file)
@@ -45,7 +45,8 @@ Secrets are **masked in every output format** — terminal, JSON and SARIF — s
 - **Zero dependencies.** No install tree, no audit noise. Only Node.js built-ins.
 - **49 rules across three categories:** 28 secret detectors, 11 risky-code patterns, 10 sensitive-file checks.
 - **Low-noise secret detection.** High-confidence provider patterns plus entropy checks and placeholder filtering (`your_api_key_here`, `changeme`, `process.env.*` and similar are ignored).
-- **Git-aware file selection.** Honours `.gitignore`, `.reposhieldignore`, skips `node_modules`, build output, lockfiles, minified files, binaries and oversized files.
+- **Git-aware file selection.** Honours `.gitignore`, `.reposhieldignore`, skips `node_modules`, build output, lockfiles, minified/generated bundles, binary files and oversized files.
+- **Mobile-build aware.** Capacitor's synced web assets (`android/app/src/main/assets/public`, `ios/App/App/public`) are skipped so copied vendor bundles do not produce noise.
 - **`--staged` mode.** Scan only what is staged for commit — perfect for pre-commit hooks.
 - **Three outputs.** Colour terminal report, JSON for scripts, SARIF 2.1.0 for GitHub code scanning.
 - **CI gate built in.** Exit code 1 when findings reach your `--fail-on` threshold (default: `high`).
@@ -200,7 +201,7 @@ CLI flags override the config file. Use `--no-config` to bypass it.
 - `.reposhieldignore` uses the same syntax (`*`, `**`, `?`, `dir/`, `!negation`) for scanner-only ignores — useful for test fixtures.
 - `--exclude` patterns are appended on top.
 
-Always skipped: `.git`, `node_modules`, `dist`, `build`, `coverage`, lockfiles, `.min.js`/`.min.css`, source maps, binary files and files larger than `maxFileSize`.
+Always skipped: `.git`, `node_modules`, `dist`, `build`, `coverage`, lockfiles, minified/generated `.js`/`.css` bundles, Capacitor synced asset folders (`android/app/src/main/assets/public`, `ios/App/App/public`), source maps, binary files and files larger than `maxFileSize`.
 
 ## Rules
 
@@ -240,7 +241,7 @@ reposhield/
 │       ├── pretty.js          Terminal report
 │       ├── json.js            Machine-readable report
 │       └── sarif.js           SARIF 2.1.0 report
-├── test/                      node:test suite (24 tests)
+├── test/                      node:test suite (26 tests)
 ├── action.yml                 Composite GitHub Action
 └── .github/workflows/         CI + security scanning workflow
 ```
@@ -252,7 +253,7 @@ npm test          # node:test suite
 npm run scan      # run RepoShield on itself
 ```
 
-Tests cover the entropy and masking helpers, glob matching, scanner behaviour (secrets, entropy, placeholders, file rules, ignore handling, masking), all three reporters, and the CLI end-to-end including `--staged` against a temporary git repository.
+Tests cover the entropy and masking helpers, glob matching (including generated asset folders and minified bundles), scanner behaviour (secrets, entropy, placeholders, file rules, ignore handling, masking), all three reporters, and the CLI end-to-end including `--staged` against a temporary git repository.
 
 ## Limitations
 
